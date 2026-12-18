@@ -30,11 +30,57 @@ function M.get_skips(bufnr)
   return skips
 end
 
+--- Whether the matchup query for lang can mark nodes as skip
+---@param lang string
+---@return boolean
+local function lang_has_skips(lang)
+  local query = vts.query.get(lang, 'matchup')
+  if not query then
+    return false
+  end
+
+  for _, name in ipairs(query.captures) do
+    if name == 'skip' or name:match('^skip%.') then
+      return true
+    end
+  end
+
+  return false
+end
+
+--- Whether any language get_matches may use at the cursor has skips
+---@param bufnr integer
+---@return boolean
+local function may_skip(bufnr)
+  local ok, lang_tree = pcall(vts.get_parser, bufnr)
+  if not ok or not lang_tree then
+    return false
+  end
+
+  local cursor = api.nvim_win_get_cursor(0)
+  local row, col = cursor[1] - 1, cursor[2]
+  lang_tree:parse({ row, row + 1 })
+
+  local tree = lang_tree:language_for_range({ row, col, row, col })
+  while tree ~= nil do
+    if lang_has_skips(tree:lang()) then
+      return true
+    end
+    tree = tree:parent()
+  end
+
+  return false
+end
+
 ---@param lnum integer
 ---@param col integer
 ---@return boolean
 function M.lang_skip(lnum, col)
   local bufnr = api.nvim_get_current_buf()
+  if not may_skip(bufnr) then
+    return false
+  end
+
   local skips = M.get_skips(bufnr)
 
   if vim.tbl_isempty(skips) then
