@@ -2,17 +2,18 @@
   "function" @open.function
   "endfunction" @close.function) @scope.function
 
-(return_statement
-  "return" @mid.function.1)
+(command
+  name: (command_name) @mid.function.1
+  (#any-of? @mid.function.1 return retur retu))
 
 (if_statement
   "if" @open.if
   "endif" @close.if) @scope.if
 
-(elseif_statement
+(elseif_clause
   "elseif" @mid.if.1)
 
-(else_statement
+(else_clause
   "else" @mid.if.2)
 
 (for_loop
@@ -23,8 +24,10 @@
   "while" @open.loop
   "endwhile" @close.loop) @scope.loop
 
-(continue_statement
-  "continue" @mid.loop.1)
+(command
+  name: (command_name) @mid.loop.1
+  (#any-of? @mid.loop.1 continue continu contin conti cont con))
 
-(break_statement
-  "break" @mid.loop.2)
+(command
+  name: (command_name) @mid.loop.2
+  (#any-of? @mid.loop.2 break brea))

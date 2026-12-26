@@ -14,7 +14,7 @@ jobs:
       matrix:
         neovim_version:
           - "head"
-          - "v0.11.2"
+          - "v0.13.0"
     runs-on: ubuntu-latest
     env:
       TESTS_ENABLE_TREESITTER: 1
@@ -44,6 +44,10 @@ jobs:
         run: git clone --depth=1 https://github.com/tree-sitter/tree-sitter-ruby.git
         working-directory: /tmp
 
+      - name: Clone tree-sitter-vim
+        run: git clone --depth=1 https://github.com/tree-sitter-grammars/tree-sitter-vim.git
+        working-directory: /tmp
+
       - name: Create default nvim runtime parser directory
         run: mkdir -p $HOME/.local/share/nvim/site/parser
 
@@ -54,6 +58,10 @@ jobs:
       - name: Build tree-sitter-ruby
         run: tree-sitter build -o $HOME/.local/share/nvim/site/parser/ruby.so
         working-directory: /tmp/tree-sitter-ruby
+
+      - name: Build tree-sitter-vim
+        run: tree-sitter build -o $HOME/.local/share/nvim/site/parser/vim.so
+        working-directory: /tmp/tree-sitter-vim
 
       - name: "Run test"
         run: |
