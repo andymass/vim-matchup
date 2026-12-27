@@ -37,17 +37,30 @@
 (finally_clause
   "finally" @mid.try.1)
 
-(compound_statement
+((compound_statement
   "begin" @open.block
   "end" @close.block) @scope.block
+  (#not-has-parent? @scope.block arrow_function_expression))
 
 (do_clause
-  "do" @open.block
-  "end" @close.block) @scope.block
+  "do" @open.function
+  "end" @close.function) @scope.function
 
-(let_statement
+((let_statement
   "let" @open.let
   "end" @close.let) @scope.let
+  (#not-has-parent? @scope.let arrow_function_expression))
+
+(arrow_function_expression
+  "->"
+  [
+    (compound_statement
+      "begin" @open.function
+      "end" @close.function)
+    (let_statement
+      "let" @open.function
+      "end" @close.function)
+  ] @scope.function)
 
 (module_definition
   "module" @open.module
