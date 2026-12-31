@@ -4,7 +4,7 @@
 
 ((command
   name: (command_name) @mid.function.1)
-  (#any-of? @mid.function.1 "retu" "retur" "return" "fini" "finis" "finish"))
+  (#any-of? @mid.function.1 "return" "finish"))
 
 (if_statement
   "if" @open.if
@@ -26,8 +26,8 @@
 
 ((command
   name: (command_name) @mid.loop.1)
-  (#any-of? @mid.loop.1 "con" "cont" "conti" "contin" "continu" "continue"))
+  (#eq? @mid.loop.1 "continue"))
 
 ((command
   name: (command_name) @mid.loop.2)
-  (#any-of? @mid.loop.2 "brea" "break"))
+  (#eq? @mid.loop.2 "break"))
